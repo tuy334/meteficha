@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apresentação de Perfis</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+
+    #fundo-customizavel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -2;
+      overflow: hidden;
+    }
+
+    #fundo-customizavel video,
+    #fundo-customizavel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #fundo-raios {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      background-color: transparent;
+    }
+
+    .container-emblemas {
+      max-width: 300px;
+      padding: 40px 30px 60px 30px;
+      background: transparent;
+      border-radius: 12px;
+      z-index: 1;
+      display: none;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      margin: 0 20px;
+      transform-origin: center center;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .container-emblemas:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+    }
+
+    .apresentacao {
+      text-align: center;
+    }
+
+    #fotoPerfil {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+      margin: 0 auto 10px auto;
+      transition: transform 0.3s ease;
+      cursor: pointer;
+    }
+
+    #fotoPerfil:hover {
+      transform: scale(1.2);
+    }
+
+    .usuario-emblemas {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+
+    #usuario {
+      margin: 0;
+      font-size: 15px;
+      position: relative;
+      top: -3px;
+      margin-left: -1px;
+    }
+
+    #nome {
+      position: relative;
+      top: -2px;
+    }
+
+    .emblemas {
+      display: flex;
+      gap: 4px;
+    }
+
+    .emblemas img {
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+
+    .emblema-icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    #discord-icon {
+      width: 24px;
+      height: 24px;
+      position: relative;
+      top: -3px;
+    }
+
+    .botoes-navegacao {
+      margin-top: 40px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button {
+      padding: 8px 15px;
+      font-size: 18px;
+      background: #222;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #444;
+    }
+
+    .info-texto {
+      margin-top: 20px;
+      white-space: pre-line;
+      text-align: center;
+      font-size: 14px;
+      color: #ddd;
+      font-family: monospace, monospace;
+    }
+
+    #tela-inicial {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      background-color: rgba(0, 0, 0, 0.3);
+      transition: backdrop-filter 0.5s ease, background-color 0.5s ease;
+    }
+
+    #tela-inicial.sem-blur {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background-color: transparent;
+      pointer-events: none;
+    }
+
+    #btn-entrar {
+      font-size: 30px;
+      padding: 15px 30px;
+      cursor: pointer;
+      border-radius: 10px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      transition: color 0.3s ease, border-color 0.3s ease;
+      z-index: 11;
+    }
+
+    #btn-entrar:hover {
+      color: rgba(255, 255, 255, 0.7);
+      border-color: rgba(255, 255, 255, 0.7);
+    }
+
+    .redes-sociais {
+  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.redes-sociais img {
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.redes-sociais img:hover {
+  transform: scale(1.2);
+}
+  </style>
+</head>
+<body>
+
+  <!-- 🔄 Fundo personalizável (vídeo) -->
+  <div id="fundo-customizavel">
+    <video autoplay muted loop playsinline>
+      <source src="assets/videos/meu.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <!-- Tela inicial -->
+  <div id="tela-inicial">
+    <button id="btn-entrar">Entrar</button>
+  </div>
+
+  <!-- Canvas de raios -->
+  <canvas id="fundo-raios"></canvas>
+
+  <!-- Caixa de perfil -->
+  <div class="container-emblemas">
+    <div class="apresentacao">
+      <img id="fotoPerfil" src="" alt="Foto de perfil" />
+      <h2 id="nome"></h2>
+      <div class="usuario-emblemas">
+        <p id="usuario"></p>
+        <div class="emblemas"></div>
+      </div>
+    </div>
+
+    <!-- 🔽 Botões de navegação -->
+    <div class="botoes-navegacao">
+      <button id="anterior">← Anterior</button>
+      <button id="proximo">Próximo →</button>
+    </div>
+
+    <!-- Texto que muda -->
+    <div class="info-texto"></div>
+    <!-- Ícones de redes sociais -->
+<div class="redes-sociais"></div>
+
+  </div>
+
+  <!-- Música -->
+  <audio id="musica" src="audio/amorraso.mp3" loop></audio>
+
+  <script>
+const perfis = [
+  {
+    nome: "lucq",
+    usuario: "@nzfj",
+    foto: "imagem/peter.jpg",
+    twitter: "https://x.com/lucqfv",
+    instagram: "https://instagram.com/lucnsr1",
+    emblemas: [
+      { src: "assets/emblemas/latest.png", link: "https://x.com/lucqfv" }
+    ]
+  },
+  {
+    nome: "nunes’",
+    usuario: "@dasvercase",
+    foto: "imagem/nunes.webp",
+    twitter: "https://x.com/DasVersace",
+    instagram: "https://instagram.com/dasversace",
+    emblemas: [
+      { src: "assets/emblemas/nivel1.png", link: "https://x.com/DasVersace" }
+    ]
+  },
+  {
+    nome: "Ricq",
+    usuario: "@jfzs",
+    foto: "imagem/ricq.webp",
+    twitter: "https://x.com/r1cqqq",
+    instagram: "https://instagram.com/riqnsr1",
+    emblemas: [
+      { src: "assets/emblemas/nivel1.png", link: "https://x.com/r1cqqq" }
+    ]
+  },
+  {
+    nome: "result",
+    usuario: "@nzpj",
+    foto: "imagem/result.webp",
+    twitter: "https://x.com/nzpj",
+    instagram: "https://instagram.com/nzpj",
+    emblemas: [
+      { src: "assets/emblemas/latest.png", link: "https://x.com/nzpj" }
+    ]
+  }
+];
+
+const textosInfo = [
+  "1100x1080       800DPI\n3:2                   -10 in game",
+  "1360x1080        1600DPI\n16:9                  -40 in game",
+  "1920x1080      400DPI\n16:9                  -7 in game",
+  "1024x768        1000DPI\n4:3                     -8 in game"
+];
+
+let indexAtual = 0;
+
+function mostrarPessoa(index) {
+  const pessoa = perfis[index];
+
+  document.getElementById("fotoPerfil").src = pessoa.foto;
+  document.getElementById("nome").textContent = pessoa.nome;
+  document.getElementById("usuario").textContent = pessoa.usuario;
+
+  const emblemasContainer = document.querySelector(".emblemas");
+  emblemasContainer.innerHTML = "";
+
+  const discordIcon = document.createElement("img");
+  discordIcon.id = "discord-icon";
+  discordIcon.src = "assets/discord-logo.png";
+  discordIcon.alt = "Discord";
+  discordIcon.title = "Entrar no Discord";
+
+  discordIcon.addEventListener("click", () => {
+    window.open("https://discord.gg/meteficha", "_blank");
+  });
+
+  emblemasContainer.appendChild(discordIcon);
+
+  pessoa.emblemas.forEach(emblema => {
+    const img = document.createElement("img");
+    img.src = emblema.src;
+    img.classList.add("emblema-icon");
+
+    img.addEventListener("click", () => {
+      window.open(emblema.link, "_blank");
+    });
+
+    emblemasContainer.appendChild(img);
+  });
+
+  // Atualiza o texto de info
+  const infoTextoDiv = document.querySelector(".info-texto");
+  infoTextoDiv.textContent = textosInfo[index];
+
+  // Atualiza as redes sociais
+  const redesSociaisDiv = document.querySelector(".redes-sociais");
+  redesSociaisDiv.innerHTML = "";
+
+  const twitterIcon = document.createElement("img");
+  twitterIcon.src = "assets/icons/twittter.png";
+  twitterIcon.alt = "Twitter";
+  twitterIcon.title = "Twitter";
+  twitterIcon.addEventListener("click", () => {
+    window.open(pessoa.twitter, "_blank");
+  });
+
+  const instaIcon = document.createElement("img");
+  instaIcon.src = "assets/icons/instagram.png";
+  instaIcon.alt = "Instagram";
+  instaIcon.title = "Instagram";
+  instaIcon.addEventListener("click", () => {
+    window.open(pessoa.instagram, "_blank");
+  });
+
+  redesSociaisDiv.appendChild(twitterIcon);
+  redesSociaisDiv.appendChild(instaIcon);
+}
+
+// Navegação
+document.getElementById("proximo").addEventListener("click", () => {
+  indexAtual = (indexAtual + 1) % perfis.length;
+  mostrarPessoa(indexAtual);
+});
+
+document.getElementById("anterior").addEventListener("click", () => {
+  indexAtual = (indexAtual - 1 + perfis.length) % perfis.length;
+  mostrarPessoa(indexAtual);
+});
+
+// botão entrar
+const telaInicial = document.getElementById('tela-inicial');
+const btnEntrar = document.getElementById('btn-entrar');
+const container = document.querySelector('.container-emblemas');
+const musica = document.getElementById('musica');
+
+btnEntrar.addEventListener('click', () => {
+  telaInicial.classList.add('sem-blur');
+  setTimeout(() => {
+    telaInicial.style.display = 'none';
+  }, 500);
+
+  container.style.display = 'block';
+
+  musica.play().catch(() => {
+    console.log('Tentativa de tocar música bloqueada pelo navegador');
+  });
+});
+
+mostrarPessoa(indexAtual);
+</script>
+</body>
+</html>
